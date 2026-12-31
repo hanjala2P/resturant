@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState } from "react";
 
 const formatDate = (dateString) => {
@@ -66,10 +67,13 @@ const ReviewCard = ({ review, currentUserEmail = "", onToggleLike }) => {
       {/* Header: User Info + Rating */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <img
+          <Image
             src={photo}
             alt={user}
+            width={56}
+            height={56}
             className="w-11 h-11 rounded-full object-cover border border-zinc-700 shrink-0"
+           
           />
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-white truncate">{user}</h3>

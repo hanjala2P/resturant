@@ -1,22 +1,30 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 
-
-const getSingleFood = async (id) => {
+const getFoodPayload = async (id) => {
   const res = await fetch(
     `https://taxi-kitchen-api.vercel.app/api/v1/foods/${id}`,
-   
+    { next: { revalidate: 3600 } }
   );
-
   if (!res.ok) return null;
-
   const data = await res.json();
   return data?.details ?? data?.food ?? data ?? null;
 };
 
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const food = await getFoodPayload(id);
+  const title = food?.title || food?.strMeal || `Food #${id}`;
+
+  return {
+    title,
+  };
+}
+
 const Page = async ({ params }) => {
   const { id } = await params;
-  const food = await getSingleFood(id);
+  const food = await getFoodPayload(id);
 
   if (!food) {
     return (
@@ -41,14 +49,6 @@ const Page = async ({ params }) => {
   const instructions = food.instructions || food.strInstructions;
   const youtubeUrl = food.youtube || food.strYoutube;
 
-  const normalizedFood = {
-    id: food.id ?? id,
-    title,
-    foodImg,
-    price,
-    category,
-  };
-
   return (
     <div className="min-h-screen bg-zinc-950 text-white py-10 px-4">
       <div className="max-w-5xl mx-auto">
@@ -60,13 +60,14 @@ const Page = async ({ params }) => {
         </Link>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-xl">
-          {/* Image */}
           <div className="relative h-72 md:h-96 rounded-xl overflow-hidden bg-zinc-800">
             {foodImg ? (
-              <img
+              <Image
                 src={foodImg}
                 alt={title}
-                className="w-full h-full object-cover"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-zinc-500">
@@ -78,7 +79,6 @@ const Page = async ({ params }) => {
             </span>
           </div>
 
-          {/* Info */}
           <div className="flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 text-xs text-zinc-400 mb-2">
@@ -105,8 +105,9 @@ const Page = async ({ params }) => {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-zinc-800">
-              {/* <AddToCartButton food={normalizedFood} /> */}
-              <button className="w-full tect-center bg-amber-500 py-2 rounded-2xl">Buy Now</button>
+              <button className="w-full text-center bg-amber-500 py-2 rounded-2xl">
+                Buy Now
+              </button>
               {youtubeUrl && (
                 <a
                   href={youtubeUrl}

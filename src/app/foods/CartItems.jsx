@@ -2,6 +2,7 @@
 
 import React, { use } from 'react';
 import { CartContext } from '@/context/CartProvider';
+import Image from 'next/image';
 
 const CartItems = () => {
   const { cart = [], removeFromCart, clearCart } = use(CartContext);
@@ -42,7 +43,7 @@ const CartItems = () => {
                 className="flex items-center gap-3 bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-sm"
               >
                 {imgSrc ? (
-                  <img
+                  <Image
                     src={imgSrc}
                     alt={item.title}
                     className="w-12 h-12 rounded-md object-cover border border-zinc-700 shrink-0"

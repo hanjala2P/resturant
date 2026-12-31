@@ -9,6 +9,22 @@ const nextConfig = {
       },
     },
   },
+  images:{
+    remotePatterns:[
+      {
+        protocol:'https',
+        hostname:'www.themealdb.com',
+        pathname:'/images/media/**',
+        search:"",
+      },
+      {
+        protocol:'https',
+        hostname:'randomuser.me',
+        pathname:'/api/portraits/**',
+        search:"",
+      },
+    ],
+  },
 };
 
 export default nextConfig;
