@@ -38,6 +38,7 @@ export default function RootLayout({ children }) {
         <nav className="space-x-5">
           <Link className="bg-amber-500 p-2 rounded-sm" href={'/foods'}>Food</Link>
           <Link className="bg-amber-500 p-2 rounded-sm" href={'/reviews'}>Review</Link>
+          <Link className="bg-amber-500 p-2 rounded-sm" href={'/feedback'}>Feedbacks</Link>
         </nav>
 
       </header>
