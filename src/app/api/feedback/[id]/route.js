@@ -1,6 +1,7 @@
 import { connect } from "@/app/lib/dbConnect";
 import { feedback } from "../../route";
 import { ObjectId } from "mongodb";
+import { revalidatePath } from "next/cache";
 
  const feedbackCollection=connect("feedbacks")
 
@@ -54,6 +55,7 @@ export async function PATCH(request,{params}) {
         }
     }
     const result =await feedbackCollection.updateOne(query,newData)
+    revalidatePath('/feedback')
     
     return Response.json(result)
 }

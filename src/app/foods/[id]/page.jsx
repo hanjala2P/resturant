@@ -1,15 +1,25 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 
 const getFoodPayload = async (id) => {
+  if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return null;
+
   const res = await fetch(
     `https://taxi-kitchen-api.vercel.app/api/v1/foods/${id}`,
     { next: { revalidate: 3600 } }
   );
   if (!res.ok) return null;
+
   const data = await res.json();
-  return data?.details ?? data?.food ?? data ?? null;
+  const payload = data?.details ?? data?.food ?? data ?? null;
+
+  if (!payload || (typeof payload === "object" && Object.keys(payload).length === 0)) {
+    return null;
+  }
+
+  return payload;
 };
 
 export async function generateMetadata({ params }) {
@@ -27,18 +37,7 @@ const Page = async ({ params }) => {
   const food = await getFoodPayload(id);
 
   if (!food) {
-    return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-zinc-950 text-white px-4">
-        <h2 className="text-2xl font-bold mb-2">Food not found</h2>
-        <p className="text-zinc-400 text-sm mb-6">ID: {id}</p>
-        <Link
-          href="/foods"
-          className="px-5 py-2.5 rounded-lg bg-orange-500 hover:bg-orange-600 font-medium text-sm transition-colors"
-        >
-          Back to Foods
-        </Link>
-      </div>
-    );
+    redirect("/foods");
   }
 
   const title = food.title || food.strMeal || `Food #${id}`;
